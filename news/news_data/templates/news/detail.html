@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ news.name }} - MYNEWS{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="row">
+        <!-- Asosiy kontent -->
+        <div class="col-lg-8  p-5 sidebar-widget">
+            <h1 class="mb-3 widget-title">{{ news.name }}</h1>
+            
+            <!-- Meta ma'lumotlar -->
+            <div class="news-meta mb-4">
+                <span>{{ news.created_at|date:"d.m.Y H:i" }}</span> | 
+                <span class="views-count">{{ news.views }} marta o'qildi</span> | 
+                <span class="badge bg-secondary">{{ news.category.name }}</span>
+            </div>
+
+            <!-- Rasm -->
+            {% if news.image %}
+            <img src="{{ news.image.url }}" class="img-fluid mb-4" alt="{{ news.name }}">
+            {% endif %}
+
+            <!-- Matn -->
+            <div class="news-content mb-5 "style="text-align: justify; text-justify: inter-word;">
+                {{ news.content|linebreaks }}
+            </div>
+
+            <!-- Izohlar -->
+            <div class="border-top pt-4">
+                <h5>Izohlar ({{ comments.count }})</h5>
+                
+                <!-- Izoh formasi -->
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <input type="text" name="author_name" class="form-control" placeholder="Ismingiz" required>
+                            </div>
+                            <div class="mb-3">
+                                <textarea name="text" class="form-control" rows="3" placeholder="Izohingiz..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Izoh qoldirish</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Izohlar ro'yxati -->
+                <div class="mt-4">
+                    {% for comment in comments %}
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="d-flex">
+                                <div class="me-3">
+                                    <i class="fas fa-user-circle fa-2x text-muted"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <strong>{{ comment.author_name }}</strong>
+                                    <small class="text-muted ms-2">{{ comment.created_at|date:"d.m.Y H:i" }}</small>
+                                    <p class="mb-0 mt-1">{{ comment.text }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted text-center py-3">Hozircha izohlar yo'q</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- O'xshash yangiliklar -->
+            <div class="sidebar-widget">
+                <h5 class="widget-title">O'xshash yangiliklar</h5>
+                {% for item in related_news %}
+                <div class="card mb-3">
+                    {% if item.image %}
+                    <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}" style="height: 120px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body">
+                        <h6 class="card-title">{{ item.name|truncatewords:6 }}</h6>
+                        <div class="news-meta d-flex justify-content-between">
+                            <small>{{ item.created_at|date:"d.m.Y" }}</small>
+                            <small class="views-count">
+                                <i class="far fa-eye me-1"></i>{{ item.views }}
+                            </small>
+                        </div>
+                        <a href="{% url 'news_detail' item.id %}" class="btn btn-outline-primary btn-sm mt-2">O'qish</a>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center">O'xshash yangiliklar yo'q</p>
+                {% endfor %}
+            </div>
+
+            <!-- Kategoriyalar -->
+            <div class="sidebar-widget">
+                <h5 class="widget-title">Kategoriyalar</h5>
+                <div>
+                    {% for category in categories %}
+                    <a href="{% url 'category_news' category.id %}" 
+                       class="d-block py-2 text-decoration-none text-dark border-bottom">
+                        {{ category.name }}
+                        <span class="float-end badge bg-primary">{{ category.news_set.count }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
