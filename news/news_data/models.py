@@ -74,7 +74,7 @@ class SocialMedia(models.Model):
         'facebook':'Facebook',
     }
     
-    platform = models.CharField(max_length=20,choices=PLATFORM_CHOICE,unique=True)
+    platform = models.CharField(max_length=20,choices=PLATFORM_CHOICE,null=True,blank=True,verbose_name='platforma')
     url = models.URLField(verbose_name='havola')
     is_active = models.BooleanField(default=True,verbose_name='Aktiv')
     created_at = models.DateTimeField(auto_now_add=True)
